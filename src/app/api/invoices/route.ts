@@ -23,9 +23,19 @@ export const GET = route(async (req) => {
   if (status && status !== "All") where.status = status;
   if (clientId) where.clientId = clientId;
   if (q) {
+    // Search the whole bill as it reads on screen: its number, who it is
+    // billed to (legal name, the trade name it was raised under, or the
+    // client's group code), and the services on it. The invoice's own
+    // `description` is legacy — bills raised in the app carry their text on
+    // the line items — so both are matched.
     where.OR = [
       { invoiceNumber: { contains: q, mode: "insensitive" } },
       { description: { contains: q, mode: "insensitive" } },
+      { client: { name: { contains: q, mode: "insensitive" } } },
+      { client: { group: { code: { contains: q, mode: "insensitive" } } } },
+      { client: { pan: { contains: q, mode: "insensitive" } } },
+      { tradeName: { name: { contains: q, mode: "insensitive" } } },
+      { lineItems: { some: { description: { contains: q, mode: "insensitive" } } } },
     ];
   }
 
@@ -33,7 +43,9 @@ export const GET = route(async (req) => {
     where,
     orderBy: { issueDate: "desc" },
     include: {
-      client: true,
+      // The group comes along so the list can show the client's code beside
+      // the name — which is also one of the things the search matches.
+      client: { include: { group: { select: { id: true, code: true, name: true } } } },
       tradeName: true,
       organization: { select: { id: true, name: true } },
       lineItems: {
