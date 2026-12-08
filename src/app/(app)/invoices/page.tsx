@@ -290,7 +290,7 @@ export default function InvoicesPage() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search by number or description…"
+              placeholder="Search by invoice number, client, group code or service…"
               className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm shadow-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none"
             />
           </div>
@@ -373,6 +373,17 @@ export default function InvoicesPage() {
                         </>
                       ) : (
                         (i.client?.name ?? "—")
+                      )}
+                      {/* The firm's own code for the client's group — shown so
+                          a search on the code reads back on the row. */}
+                      {i.client?.group && (
+                        <span
+                          className="mt-0.5 ml-1.5 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-200 ring-inset"
+                          data-testid="invoice-client-code"
+                          title={i.client.group.name}
+                        >
+                          {i.client.group.code}
+                        </span>
                       )}
                     </td>
                     <td className="px-5 py-3 text-slate-600">{formatDate(i.issueDate)}</td>
